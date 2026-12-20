@@ -1,1 +1,1 @@
-<Project><PropertyGroup><EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries><EnableSourceLink>false</EnableSourceLink></PropertyGroup></Project>
+<Project><PropertyGroup><NuGetAudit>false</NuGetAudit><EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries><EnableSourceLink>false</EnableSourceLink></PropertyGroup></Project>
