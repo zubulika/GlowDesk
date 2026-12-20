@@ -7,6 +7,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{63DA5FB9-8CF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GlowDesk", "src\GlowDesk\GlowDesk.csproj", "{F8E2D74D-BF8C-441A-9E2F-EBE3FF077A8C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{CFEA0ECC-62B0-4CA2-88E2-90E2F4C404D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GlowDesk.Tests", "tests\GlowDesk.Tests\GlowDesk.Tests.csproj", "{F4409780-B1BF-4650-8FFF-95FD963D0BEE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +24,13 @@ Global
 		{F8E2D74D-BF8C-441A-9E2F-EBE3FF077A8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8E2D74D-BF8C-441A-9E2F-EBE3FF077A8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8E2D74D-BF8C-441A-9E2F-EBE3FF077A8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4409780-B1BF-4650-8FFF-95FD963D0BEE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4409780-B1BF-4650-8FFF-95FD963D0BEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4409780-B1BF-4650-8FFF-95FD963D0BEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4409780-B1BF-4650-8FFF-95FD963D0BEE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{F8E2D74D-BF8C-441A-9E2F-EBE3FF077A8C} = {63DA5FB9-8CF4-4543-92DE-EFC292B9028D}
+		{F4409780-B1BF-4650-8FFF-95FD963D0BEE} = {CFEA0ECC-62B0-4CA2-88E2-90E2F4C404D5}
 	EndGlobalSection
 EndGlobal
