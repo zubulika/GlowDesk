@@ -1,8 +1,10 @@
+using Velopack;
 static class Program
 {
     [STAThread]
     static void Main(string[] args)
     {
+        VelopackApp.Build().Run();
         using var mutex = new Mutex(true, "GlowDesk.SingleInstance", out var first);
         if (!first)
             return;

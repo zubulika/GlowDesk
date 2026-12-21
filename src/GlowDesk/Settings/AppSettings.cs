@@ -1,5 +1,5 @@
 using System.Text.Json;
-public record AppSettings(int StepPercent = 10, int MinPercent = 10, int MaxPercent = 100, int DebounceMs = 150, string[]? IgnoreMonitors = null)
+public record AppSettings(int StepPercent = 10, int MinPercent = 10, int MaxPercent = 100, int DebounceMs = 150, string[]? IgnoreMonitors = null, bool CheckForUpdates = true)
 {
     public static readonly string FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GlowDesk", "settings.json");
     public static AppSettings Parse(string json, Action<string> warn)

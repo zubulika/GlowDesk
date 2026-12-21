@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "glowdesk-app": signs GlowDesk.exe before it is packed
+     into the Velopack nupkgs, so every delta/full update carries the signed binary.
+     The GitHub artifact is a zip (actions/upload-artifact) holding just GlowDesk.exe.
+     Paste this into the SignPath project (Artifact configurations -> New -> slug "glowdesk-app").
+     See docs/releasing.md for setup steps. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="GlowDesk.exe" product-name="GlowDesk" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

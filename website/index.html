@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlowDesk — External monitor brightness for Windows 11</title>
+<meta name="description" content="Adjust the brightness of external monitors from your Windows 11 system tray or keyboard. Free, open source and offline.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.ico">
+</head>
+<body>
+<header><strong><img src="icon.ico" width="34" height="34" alt="">GlowDesk</strong><nav><a href="#guide">How it works</a><a href="https://github.com/zubulika/GlowDesk">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="copy">
+<h1>Give your <br>monitor a<br><em>dimmer.</em></h1>
+<p>Adjust your external displays from the Windows tray or your keyboard. Leave the buttons behind the screen alone.</p>
+<a class="download" href="https://github.com/zubulika/GlowDesk/releases/latest/download/GlowDesk-win-Setup.exe" download><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M1 3l9-1v9H1zm11-1.2L23 .5V11H12zM1 13h9v9l-9-1zm11 0h11v10.5l-11-1.3z"/></svg>Download for Windows</a>
+<small>Windows 11 x64 &nbsp; · &nbsp; Free &amp; open source &nbsp; · &nbsp; Auto-updates</small>
+</div>
+<figure>
+<div class="scene">
+<svg class="art" viewBox="0 0 640 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#30437e"/><stop offset=".31" stop-color="#938bc7"/><stop offset=".53" stop-color="#fea697"/><stop offset=".66" stop-color="#ffd293"/><stop offset="1" stop-color="#455699"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffdf96"/><stop offset="1" stop-color="#ff957d" stop-opacity="0"/></radialGradient>
+<filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#dusk)" d="M0 0h640v660H0z"/>
+<circle fill="url(#halo)" cx="395" cy="296" r="250"/>
+<circle fill="#fff5ce" cx="395" cy="296" r="86"/>
+<g id="hills"></g>
+<path filter="url(#grain)" opacity=".16" d="M0 0h640v660H0z"/>
+</svg>
+<div class="glass"><label for="level">Brightness <output for="level">72%</output></label><input aria-label="Preview brightness" id="level" type="range" value="72" min="0" max="100"></div>
+</div>
+<figcaption>Drag the slider to dim the landscape</figcaption>
+</figure>
+</section>
+<section id="guide">
+<h2>From download to daylight.</h2>
+<div class="steps">
+<article><b>01</b><h3>Install GlowDesk</h3><p>Run the setup file and keep it somewhere permanent — or unzip the portable build. Look for the sun in your system tray, including the hidden icons.</p></article>
+<article><b>02</b><h3>Set each display</h3><p>Click the sun and drag a slider. GlowDesk changes the monitor’s own brightness over DDC/CI. You’ll need a compatible monitor and connection.</p></article>
+<article><b>03</b><h3>Adjust them together</h3><p>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>↑</kbd> or <kbd>↓</kbd> to change all displays in 10% steps. Right-click the tray icon to open preferences.</p></article>
+</div>
+</section>
+</main>
+<footer>GlowDesk &nbsp; / &nbsp; MIT License <a href="https://github.com/zubulika/GlowDesk/issues">Report an issue ↗</a></footer>
+<script src="demo.js"></script>
+</body></html>

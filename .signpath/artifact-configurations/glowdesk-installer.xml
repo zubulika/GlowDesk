@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "glowdesk-installer": signs the Velopack
+     GlowDesk-win-Setup.exe after `vpk pack` and before `vpk upload github`.
+     The GitHub artifact is a zip (actions/upload-artifact) holding just GlowDesk-win-Setup.exe.
+     Paste this into the SignPath project (Artifact configurations -> New -> slug "glowdesk-installer").
+     See docs/releasing.md for setup steps. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="GlowDesk-win-Setup.exe" product-name="GlowDesk" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -21,7 +21,16 @@ Left-click the sun to adjust each display. Escape or clicking elsewhere hides th
 
 Right-click to enable startup, open settings or logs, or exit. Keep the executable in a stable location before enabling startup. Restart after editing %AppData%\GlowDesk\settings.json. Defaults are a 10-point step, 10–100% limits and 150 ms debounce. Keep the lower limit above zero to avoid a black screen. Add exact probe IDs to ignoreMonitors. Identical descriptions use enumeration order, which may change after reconnecting displays.
 
-UNKNOWN means a read failed. The slider can still write using cached values or a starting estimate of 50% with raw maximum 100. If both operations fail, the row displays “Not responding to DDC/CI”. Reopen to retry. A stalled driver can delay all displays. See %LocalAppData%\GlowDesk\logs\glowdesk.log and %LocalAppData%\GlowDesk\state.json.
+UNKNOWN means a read failed. The slider can still write using cached values or a starting estimate of 50% with raw maximum 100. If both operations fail, the row displays “Not responding to DDC/CI”. Reopen to retry. A stalled driver can delay all displays. See %AppData%\GlowDesk\logs\glowdesk.log and %AppData%\GlowDesk\state.json.
+
+## Install and updates
+
+Download `GlowDesk-win-Setup.exe` (installer) or `GlowDesk-win-Portable.zip`
+(portable) from the [latest GitHub release](https://github.com/zubulika/GlowDesk/releases/latest).
+Both install per-user with no admin rights. GlowDesk checks for updates on
+startup and applies them automatically — downloads are delta packages, so a
+typical update is under 1 MB. See [docs/releasing.md](docs/releasing.md) for
+the release pipeline.
 
 ## Acceptance checklist
 

@@ -1,0 +1,157 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (semver, e.g. 0.2.0). A v<version> tag is created.'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve version
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $raw = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { $env:RELEASE_VERSION } else { $env:GITHUB_REF_NAME }
+          $v = $raw.TrimStart('v', 'V')
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Invalid semver version: $raw" }
+          "VERSION=$v" >> $env:GITHUB_ENV
+          "TAG=v$v" >> $env:GITHUB_ENV
+
+      - name: Build
+        run: dotnet build GlowDesk.sln -c Release
+
+      - name: Test
+        run: dotnet test GlowDesk.sln -c Release --no-build
+
+      - name: Publish Velopack payload
+        run: >
+          dotnet publish src/GlowDesk -c Release -r win-x64 --self-contained true
+          -p:Version=$env:VERSION -o publish
+
+      - name: Publish single-file
+        run: >
+          dotnet publish src/GlowDesk -c Release -r win-x64 --self-contained true
+          -p:Version=$env:VERSION -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/singlefile
+
+      - name: Verify single-file publish
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem artifacts/singlefile -File
+          if (-not (Test-Path artifacts/singlefile/GlowDesk.exe)) { throw 'GlowDesk.exe missing from publish output' }
+          if ($files | Where-Object Extension -eq '.dll') { throw 'Unexpected DLLs in single-file publish output' }
+
+      - name: Check SignPath configuration
+        id: signpath
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          SIGNPATH_SIGNING_REQUIRED: ${{ vars.SIGNPATH_SIGNING_REQUIRED }}
+        run: |
+          $enabled = [bool]$env:SIGNPATH_API_TOKEN -and [bool]$env:SIGNPATH_ORGANIZATION_ID -and
+                     [bool]$env:SIGNPATH_PROJECT_SLUG -and [bool]$env:SIGNPATH_SIGNING_POLICY_SLUG
+          "enabled=$($enabled.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if ($enabled) { Write-Host 'SignPath signing enabled' }
+          elseif ($env:SIGNPATH_SIGNING_REQUIRED -eq 'true') {
+            throw 'SignPath signing is required (SIGNPATH_SIGNING_REQUIRED=true) but secrets/vars are missing.'
+          } else { Write-Warning 'SignPath not configured - release will be unsigned' }
+
+      - name: Upload unsigned app binary
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        id: app-unsigned
+        with:
+          name: glowdesk-app-unsigned-${{ env.VERSION }}
+          path: publish/GlowDesk.exe
+          retention-days: 1
+
+      - name: Submit app signing request
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: glowdesk-app
+          github-artifact-id: ${{ steps.app-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/app
+          parameters: |
+            version: "${{ env.VERSION }}"
+
+      - name: Install signed binary
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: Copy-Item signed/app/GlowDesk.exe publish/GlowDesk.exe -Force
+
+      - name: Pack release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/release.ps1 -Version $env:VERSION -PackDir publish -DownloadLatest
+
+      - name: Upload unsigned installer
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        id: inst-unsigned
+        with:
+          name: glowdesk-installer-unsigned-${{ env.VERSION }}
+          path: Releases/GlowDesk-win-Setup.exe
+          retention-days: 1
+
+      - name: Submit installer signing request
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: glowdesk-installer
+          github-artifact-id: ${{ steps.inst-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/installer
+          parameters: |
+            version: "${{ env.VERSION }}"
+
+      - name: Install signed installer
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: Copy-Item signed/installer/GlowDesk-win-Setup.exe Releases/GlowDesk-win-Setup.exe -Force
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/release.ps1 -Version $env:VERSION -UploadOnly -Upload -Tag $env:TAG
+
+      - name: Archive single-file build
+        uses: actions/upload-artifact@v4
+        with:
+          name: glowdesk-singlefile-${{ env.VERSION }}
+          path: artifacts/singlefile/GlowDesk.exe
+          retention-days: 90

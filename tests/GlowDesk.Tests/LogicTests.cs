@@ -46,4 +46,11 @@ public class LogicTests
         Assert.Equal("A #1", Assert.Single(s.IgnoreMonitors));
         Assert.Equal(150, s.DebounceMs);
     }
+    [Fact]
+    public void UpdateCheckSetting()
+    {
+        Assert.True(new AppSettings().CheckForUpdates);
+        var s = AppSettings.Parse("""{"checkForUpdates":false}""", Assert.Fail);
+        Assert.False(s.CheckForUpdates);
+    }
 }

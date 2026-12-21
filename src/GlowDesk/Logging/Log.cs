@@ -1,6 +1,6 @@
 static class Log
 {
-    public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GlowDesk");
+    public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GlowDesk");
     public static readonly string Folder = Path.Combine(Root, "logs");
     public static void Write(object message)
     {

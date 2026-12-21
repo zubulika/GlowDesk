@@ -3,6 +3,7 @@
 <OutputType>WinExe</OutputType>
 <TargetFramework>net8.0-windows</TargetFramework>
 <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<Version>0.1.0</Version>
 <UseWindowsForms>true</UseWindowsForms>
 <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 <Nullable>enable</Nullable>
@@ -11,4 +12,7 @@
 <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 <DebugType>embedded</DebugType>
 </PropertyGroup>
+<ItemGroup>
+<PackageReference Include="Velopack" Version="1.2.161" />
+</ItemGroup>
 </Project>
