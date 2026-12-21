@@ -12,8 +12,8 @@
 
   CI splits this into two calls so optional SignPath signing can run
   between pack and upload:
-    ./build/release.ps1 -Version $v -PackDir publish -DownloadLatest
-    # ... sign Releases/GlowDesk-Setup.exe ...
+    ./build/release.ps1 -Version $v -PackDir publish -DownloadLatest -SkipWizard
+    # ... sign Releases/GlowDesk-win-Setup.exe, then build the wizard installer ...
     ./build/release.ps1 -Version $v -UploadOnly -Upload
 #>
 [CmdletBinding()]
@@ -25,6 +25,7 @@ param(
     [string]$Tag,
     [string]$ReleaseName,
     [switch]$SkipPublish,
+    [switch]$SkipWizard,
     [switch]$DownloadLatest,
     [switch]$Upload,
     [switch]$UploadOnly
@@ -92,6 +93,13 @@ if (-not $UploadOnly) {
         --icon src/GlowDesk/Assets/icon.ico --shortcuts StartMenuRoot `
         --releaseNotes $notesFile
     if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
+
+    if (-not $SkipWizard) {
+        Write-Host '==> Building guided location-selecting installer'
+        & (Join-Path $PSScriptRoot 'create-installer.ps1') -Version $Version `
+            -SetupPath (Join-Path $OutputDir 'GlowDesk-win-Setup.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'Guided installer build failed' }
+    }
 }
 
 if ($Upload) {
@@ -104,6 +112,26 @@ if ($Upload) {
     if ($Version -match '-') { $args += '--pre' }
     & vpk @args
     if ($LASTEXITCODE -ne 0) { throw 'vpk upload failed' }
+
+    $wizardInstaller = 'artifacts\installer\GlowDesk-win-Installer.exe'
+    if (-not (Test-Path $wizardInstaller)) {
+        throw "Guided installer not found at '$wizardInstaller'. Build it before uploading."
+    }
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+        throw 'GitHub CLI is required to upload the guided installer asset.'
+    }
+
+    $previousGhToken = $env:GH_TOKEN
+    try {
+        $env:GH_TOKEN = $token
+        $repoName = ([System.Uri]$RepoUrl).AbsolutePath.Trim('/')
+        & gh release upload $Tag $wizardInstaller --repo $repoName --clobber
+        if ($LASTEXITCODE -ne 0) { throw 'Guided installer upload failed' }
+    }
+    finally {
+        if ($null -eq $previousGhToken) { Remove-Item Env:\GH_TOKEN -ErrorAction SilentlyContinue }
+        else { $env:GH_TOKEN = $previousGhToken }
+    }
 }
 
 Get-ChildItem $OutputDir -File -ErrorAction SilentlyContinue |

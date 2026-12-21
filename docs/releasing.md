@@ -23,9 +23,12 @@ smallest applicable package, and applies it on the next start (or via
 branch pushes, pull requests, and manual dispatch do not start GitHub Actions.
 Before publishing it audits direct and transitive NuGet dependencies (and
 fails on audit-source errors or known vulnerabilities), builds and tests the
-solution, verifies the single-file publish, then packages and publishes the
-Velopack release. The workflow passes its scoped `GITHUB_TOKEN` to Velopack;
-SemVer prereleases are uploaded with GitHub's prerelease flag.
+solution, verifies the single-file publish, packages the Velopack release,
+builds the location-selecting Inno Setup installer, then publishes the
+Velopack feed and attaches the guided installer to the GitHub release. The
+workflow installs pinned Inno Setup 6.7.1 and passes its scoped `GITHUB_TOKEN`
+to the publishing tools; SemVer prereleases are uploaded with GitHub's
+prerelease flag.
 
 ## Cutting a release
 
@@ -40,9 +43,10 @@ git push origin v0.2.0
 
 `build/release.ps1` mirrors the workflow: publishes the self-contained
 win-x64 payload, downloads the previous GitHub release so `vpk` can build a
-delta, packs, and optionally uploads. Use `-UploadOnly` to re-upload an
-already-packed `Releases/` directory. Uploading locally requires `GITHUB_TOKEN`
-or an authenticated `gh` CLI session.
+delta, packs, builds the guided installer with Inno Setup 6, and optionally
+uploads. `-UploadOnly` re-uploads an already-packed `Releases/` directory and
+the previously built `artifacts/installer/GlowDesk-win-Installer.exe`.
+Uploading locally requires `GITHUB_TOKEN` or an authenticated `gh` CLI session.
 
 ## What a release produces
 
@@ -52,10 +56,20 @@ In `Releases/` (uploaded to the GitHub release by `vpk upload github`):
 | --- | --- |
 | `GlowDesk-X.Y.Z-full.nupkg` | Full update package (~69 MB). |
 | `GlowDesk-X.Y.Z-delta.nupkg` | Binary delta vs previous release (~0.2 MB for small changes). Optional but downloaded by updaters when applicable. |
-| `GlowDesk-win-Setup.exe` | Installer (per-user, no admin). Start-menu shortcut only. |
+| `GlowDesk-win-Installer.exe` | Guided Inno Setup installer; users can choose a writable install location. Per-user, so elevation is not normally required. |
+| `GlowDesk-win-Setup.exe` | Velopack one-click installer (per-user, no admin). Start-menu shortcut only; does not show a location picker. |
 | `GlowDesk-win-Portable.zip` | Portable bundle; run `GlowDesk.exe` inside, self-updates in place. |
 | `releases.win.json` | Update feed read by `UpdateManager`. |
 | `RELEASES`, `assets.win.json` | Velopack bookkeeping files. |
+
+The website's primary download links to `GlowDesk-win-Installer.exe`. The
+guided installer invokes Velopack's setup with the selected directory; both
+installer options use the same package identity and update feed. Updates
+continue in the chosen install directory.
+
+To move an existing installation to another drive, uninstall GlowDesk from
+Windows Settings → Apps first, then run the guided installer and choose the
+new location. User settings and state remain in `%AppData%\GlowDesk\`.
 
 Users on older versions automatically receive delta chains
 (`X.Y.Z-delta` packages are applied in order, falling back to `full` when
@@ -72,9 +86,12 @@ One-time setup (requires a GitHub org owner):
 2. In the SignPath UI: create an organization, a project (e.g. slug
    `glowdesk`), link **Trusted Build System → GitHub.com** for
    `zubulika/GlowDesk`, install the SignPath GitHub App.
-3. Add the two artifact configurations from `.signpath/artifact-configurations/`
-   (`glowdesk-app`, `glowdesk-installer`) and a signing policy (slug e.g.
-   `release-signing`).
+3. Add the `glowdesk-app`, `glowdesk-installer`, and
+   `glowdesk-wizard-installer` artifact configurations from
+   `.signpath/artifact-configurations/`, plus a signing policy (slug e.g.
+   `release-signing`). If SignPath is already configured, update the existing
+   `glowdesk-installer` configuration with the checked-in definition and add
+   the new `glowdesk-wizard-installer` configuration.
 4. Add GitHub repo secrets/variables:
    - secret `SIGNPATH_API_TOKEN`
    - variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`,
@@ -83,13 +100,15 @@ One-time setup (requires a GitHub org owner):
      instead of shipping unsigned once configured.
 
 When configured, `release.yml` signs `GlowDesk.exe` **before** `vpk pack`
-(so nupkgs carry the signed binary) and `GlowDesk-win-Setup.exe` **after**
-pack but **before** upload. Until then releases ship unsigned.
+(so nupkgs carry the signed binary), the Velopack setup **before** embedding
+it, and the guided installer **before** upload. Until then releases ship
+unsigned.
 
 ## Layout notes
 
-- `packId` is `GlowDesk` → installed apps live in
-  `%LocalAppData%\GlowDesk\`; user settings/state/logs live in
+- `packId` is `GlowDesk` → the default install directory is
+  `%LocalAppData%\GlowDesk\`; the guided installer lets users select another
+  writable folder. User settings/state/logs live in
   `%AppData%\GlowDesk\` (kept separate on purpose).
 - Update checks run silently at startup when `checkForUpdates` is true in
   `%AppData%\GlowDesk\settings.json`, and on demand from the tray menu.

@@ -21,6 +21,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Install Inno Setup
+        run: choco install innosetup --version=6.7.1 --yes --no-progress
+
       - name: Resolve version
         shell: pwsh
         run: |
@@ -109,14 +112,14 @@ jobs:
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./build/release.ps1 -Version $env:VERSION -PackDir publish -DownloadLatest
+        run: ./build/release.ps1 -Version $env:VERSION -PackDir publish -DownloadLatest -SkipWizard
 
-      - name: Upload unsigned installer
+      - name: Upload unsigned Velopack setup
         if: steps.signpath.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         id: inst-unsigned
         with:
-          name: glowdesk-installer-unsigned-${{ env.VERSION }}
+          name: glowdesk-setup-unsigned-${{ env.VERSION }}
           path: Releases/GlowDesk-win-Setup.exe
           retention-days: 1
 
@@ -135,10 +138,44 @@ jobs:
           parameters: |
             version: "${{ env.VERSION }}"
 
-      - name: Install signed installer
+      - name: Install signed Velopack setup
         if: steps.signpath.outputs.enabled == 'true'
         shell: pwsh
-        run: Copy-Item signed/installer/GlowDesk-win-Setup.exe Releases/GlowDesk-win-Setup.exe -Force
+        run: |
+          Copy-Item signed/installer/GlowDesk-win-Setup.exe Releases/GlowDesk-win-Setup.exe -Force
+
+      - name: Build guided installer
+        shell: pwsh
+        run: ./build/create-installer.ps1 -Version $env:VERSION -SetupPath Releases/GlowDesk-win-Setup.exe
+
+      - name: Upload unsigned guided installer
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        id: wizard-unsigned
+        with:
+          name: glowdesk-wizard-unsigned-${{ env.VERSION }}
+          path: artifacts/installer/GlowDesk-win-Installer.exe
+          retention-days: 1
+
+      - name: Submit guided installer signing request
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: glowdesk-wizard-installer
+          github-artifact-id: ${{ steps.wizard-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/wizard
+          parameters: |
+            version: "${{ env.VERSION }}"
+
+      - name: Install signed guided installer
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: Copy-Item signed/wizard/GlowDesk-win-Installer.exe artifacts/installer/GlowDesk-win-Installer.exe -Force
 
       - name: Publish GitHub release
         shell: pwsh

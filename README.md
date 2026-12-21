@@ -25,12 +25,19 @@ UNKNOWN means a read failed. The slider can still write using cached values or a
 
 ## Install and updates
 
-Download `GlowDesk-win-Setup.exe` (installer) or `GlowDesk-win-Portable.zip`
-(portable) from the [latest GitHub release](https://github.com/zubulika/GlowDesk/releases/latest).
-Both install per-user with no admin rights. GlowDesk checks for updates on
-startup and applies them automatically — downloads are delta packages, so a
-typical update is under 1 MB. See [docs/releasing.md](docs/releasing.md) for
-the release pipeline.
+Download `GlowDesk-win-Installer.exe` for guided setup and choose the install
+location, or `GlowDesk-win-Setup.exe` for Velopack's one-click per-user
+install. A portable build is also available as `GlowDesk-win-Portable.zip`
+from the [latest GitHub release](https://github.com/zubulika/GlowDesk/releases/latest).
+The guided installer is per-user and does not normally require administrator
+rights; choose a folder your Windows account can write to. GlowDesk checks for
+updates on startup and applies them automatically — downloads are delta
+packages, so a typical update is under 1 MB. See
+[docs/releasing.md](docs/releasing.md) for the release pipeline.
+
+To move an existing installation to another drive, uninstall it from Windows
+Settings → Apps first, then run the guided installer and choose the new
+location. Your settings and state remain in `%AppData%\GlowDesk\`.
 
 ## Acceptance checklist
 
