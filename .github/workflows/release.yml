@@ -3,11 +3,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release (semver, e.g. 0.2.0). A v<version> tag is created.'
-        required: true
 
 permissions:
   contents: write
@@ -28,14 +23,16 @@ jobs:
 
       - name: Resolve version
         shell: pwsh
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
         run: |
-          $raw = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { $env:RELEASE_VERSION } else { $env:GITHUB_REF_NAME }
+          $raw = $env:GITHUB_REF_NAME
           $v = $raw.TrimStart('v', 'V')
           if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Invalid semver version: $raw" }
           "VERSION=$v" >> $env:GITHUB_ENV
           "TAG=v$v" >> $env:GITHUB_ENV
+
+      - name: Audit NuGet dependencies
+        shell: pwsh
+        run: dotnet restore GlowDesk.sln '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904' -p:NuGetAudit=true -p:NuGetAuditMode=all
 
       - name: Build
         run: dotnet build GlowDesk.sln -c Release

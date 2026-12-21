@@ -17,24 +17,24 @@ smallest applicable package, and applies it on the next start (or via
 - Add a `## X.Y.Z` section to `CHANGELOG.md` before tagging — it becomes the
   GitHub release notes via `build/release.ps1`.
 
-## CI (automatic)
+## Release workflow (tag-only)
 
-- `.github/workflows/ci.yml` — on every push to `main` and every PR:
-  `dotnet build`, `dotnet test`, single-file publish, output verification.
-- `.github/workflows/release.yml` — on tag `v*` (or manual dispatch with a
-  version): build, test, publish, `vpk download github` → `vpk pack` →
-  `vpk upload github --publish`. The workflow passes its scoped
-  `GITHUB_TOKEN` to Velopack for authenticated release access; SemVer
-  prereleases are uploaded with GitHub's prerelease flag.
+`.github/workflows/release.yml` runs only when a `v*` tag is pushed; ordinary
+branch pushes, pull requests, and manual dispatch do not start GitHub Actions.
+Before publishing it audits direct and transitive NuGet dependencies (and
+fails on audit-source errors or known vulnerabilities), builds and tests the
+solution, verifies the single-file publish, then packages and publishes the
+Velopack release. The workflow passes its scoped `GITHUB_TOKEN` to Velopack;
+SemVer prereleases are uploaded with GitHub's prerelease flag.
 
 ## Cutting a release
 
 ```powershell
-# 1. Update CHANGELOG.md (## X.Y.Z section), commit, push to main.
-# 2. Tag and push:
+# 1. Update CHANGELOG.md (## X.Y.Z section), commit, and push the commit.
+# 2. Tag and push only when ready to publish:
 git tag v0.2.0
 git push origin v0.2.0
-# 3. Watch the Release workflow, or run locally instead:
+# 3. Watch the Release workflow. To package locally without triggering CI:
 ./build/release.ps1 -Version 0.2.0 -DownloadLatest -Upload
 ```
 
