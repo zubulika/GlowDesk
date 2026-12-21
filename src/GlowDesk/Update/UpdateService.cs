@@ -4,7 +4,7 @@ using Velopack.Sources;
 sealed class UpdateService
 {
     public const string RepositoryUrl = "https://github.com/zubulika/GlowDesk";
-    readonly UpdateManager manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
+    readonly UpdateManager manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false, downloader: new GithubMetadataDownloader()));
     UpdateInfo? downloaded;
 
     public bool RestartPending => downloaded != null || manager.UpdatePendingRestart != null;

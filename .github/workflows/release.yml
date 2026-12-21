@@ -43,6 +43,9 @@ jobs:
       - name: Test
         run: dotnet test GlowDesk.sln -c Release --no-build
 
+      - name: Test Vercel release metadata proxy
+        run: node --test tests/website/github-releases.test.cjs
+
       - name: Publish Velopack payload
         run: >
           dotnet publish src/GlowDesk -c Release -r win-x64 --self-contained true

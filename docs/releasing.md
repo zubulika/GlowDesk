@@ -2,9 +2,20 @@
 
 GlowDesk ships via **Velopack** (delta auto-updates) with releases hosted on
 **GitHub Releases**. The app checks `https://github.com/zubulika/GlowDesk`
-through Velopack's `GithubSource`, downloads `releases.win.json` plus the
-smallest applicable package, and applies it on the next start (or via
+through Velopack's `GithubSource`; its GitHub release-list metadata request is
+proxied by `https://glowdesk.lmlogics.com/api/github-releases`. Velopack still
+downloads `releases.win.json` and the smallest applicable package directly
+from public GitHub release assets, then applies it on the next start (or via
 "Restart to update" in the tray menu).
+
+The Vercel function in `website/api/github-releases.js` reads the GitHub token
+from the server-only `GITHUB_TOKEN` environment variable. Configure it for the
+`glowdesk-website` Production environment as a fine-grained token restricted
+to `zubulika/GlowDesk` with read-only Contents access, then redeploy. Never put
+the token in the app, website files, or Git repository. The function only
+proxies the fixed public release-list endpoint and caches successful metadata
+for 60 seconds; GitHub's authenticated API quota is shared by this token and
+is generally 5,000 requests per hour, not unlimited.
 
 ## Versioning
 
